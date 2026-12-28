@@ -22,22 +22,22 @@
       { package = syncthing-indicator; }
       { package = blur-my-shell; }
       { package = media-controller; }
-      { package = paperwm; }
+      # nixpkgs still has 50.0.1, which GNOME 51 won't load; drop the override once it catches up
+      { package = paperwm.overrideAttrs (_: {
+          version = "51.0.0";
+          src = pkgs.fetchFromGitHub {
+            owner = "paperwm";
+            repo = "PaperWM";
+            rev = "v51.0.0";
+            hash = "sha256-m01roFOC/iGHWlKer6X/Qn+MWDl6NJ1YG0KPz3IiqH4=";
+          };
+        }); }
     ];
   };
 
   dconf.settings = {
-    # Custom keybinding for Vicinae
     "org/gnome/settings-daemon/plugins/media-keys" = {
       screensaver = [ "<Super><Alt>l" ];  # lock moved off Super+l for PaperWM
-      custom-keybindings = [
-        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
-      ];
-    };
-    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {
-      name = "Vicinae";
-      command = "vicinae toggle";
-      binding = "<Super>space";
     };
 
     # Extension settings
@@ -78,14 +78,6 @@
     enable = true;
     settings = {
       no_display = true;
-    };
-  };
-
-  programs.vicinae = {
-    enable = true;
-    systemd = {
-      enable = true;
-      autoStart = true;
     };
   };
 
