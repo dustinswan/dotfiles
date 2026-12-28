@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   _module.args.machine = rec {
@@ -85,7 +85,12 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false; # TODO: remove when defaults change
-    settings."*".AddKeysToAgent = "yes";
+    settings."*" = {
+      AddKeysToAgent = "yes";
+      # Post-quantum hybrid key exchange first. macOS's /etc/ssh/crypto.conf puts
+      # ecdh-sha2-nistp256 in front otherwise; the user config is read first, so this wins.
+      KexAlgorithms = "^mlkem768x25519-sha256";
+    };
   };
 
   programs.git = {
@@ -108,10 +113,17 @@
     enableGitIntegration = true;
   };
 
-  programs.gpg.enable = true;
+  programs.gpg = {
+    enable = true;
+    # GnuPG 2.4 is past end of life. Upstream calls 2.5 stable and it has post-quantum
+    # encryption keys; nixpkgs just still names it experimental.
+    # TODO: remove when pkgs.gnupg is 2.5 or later
+    package = pkgs.gnupg_25_experimental;
+  };
 
   programs.password-store = {
     enable = true;
+    package = pkgs.pass.override { gnupg = config.programs.gpg.package; };
     settings = {
       PASSWORD_STORE_DIR = "$HOME/.password-store";
     };

@@ -1,4 +1,4 @@
-{ pkgs, lib, machine, ... }:
+{ config, pkgs, lib, machine, ... }:
 
 {
   home.homeDirectory = "/Users/dustinswan";
@@ -49,6 +49,15 @@
           to = [{ key_code = "left_control"; }];
           to_if_alone = [{ key_code = "escape"; }];
         }];
+      } {
+        # Easier on the right wrist than reaching for Enter. Other modifiers pass
+        # through (Ctrl-Shift-M = Shift-Enter). key_code is physical; M is the same in Dvorak.
+        description = "Ctrl-M: Enter";
+        manipulators = [{
+          type = "basic";
+          from = { key_code = "m"; modifiers = { mandatory = [ "control" ]; optional = [ "any" ]; }; };
+          to = [{ key_code = "return_or_enter"; }];
+        }];
       }];
     }];
   };
@@ -68,7 +77,7 @@
       StandardOutPath = "/tmp/mbsync.log";
       StandardErrorPath = "/tmp/mbsync.err";
       EnvironmentVariables = {
-        PATH = "${pkgs.pass}/bin:${pkgs.gnupg}/bin:/usr/bin:/bin";
+        PATH = "${config.programs.password-store.package}/bin:${config.programs.gpg.package}/bin:/usr/bin:/bin";
       };
     };
   };
@@ -81,7 +90,7 @@
       StandardOutPath = "/tmp/vdirsyncer.log";
       StandardErrorPath = "/tmp/vdirsyncer.err";
       EnvironmentVariables = {
-        PATH = "${pkgs.pass}/bin:${pkgs.gnupg}/bin:/usr/bin:/bin";
+        PATH = "${config.programs.password-store.package}/bin:${config.programs.gpg.package}/bin:/usr/bin:/bin";
       };
     };
   };

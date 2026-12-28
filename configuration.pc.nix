@@ -58,6 +58,8 @@
       ids = [ "*" ];
       settings = {
         main.capslock = "overload(control, esc)";
+        # Ctrl-M → Enter everywhere, easier on the right wrist (physical M; same key in Dvorak)
+        control.m = "enter";
 
         # Cmd+1..9 → Alt+1..9: switch tabs (browsers, ghostty), like macOS.
         # Also stops GNOME's Super+N "launch dock app N".
