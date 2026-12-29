@@ -14,14 +14,24 @@ let
   # Prod fleet aliases are derived from mrFleet
   fleetHosts = builtins.listToAttrs (map (h: {
     name = h.alias;
-    value = mrKey // { User = h.user; HostName = h.hostname; };
+    value = mrKey // { User = h.user; HostName = h.hostname; }
+      // lib.optionalAttrs (h ? identityFile) { IdentityFile = h.identityFile; }
+      // lib.optionalAttrs ((h.stack or "legacy") == "mono") { HostKeyAlias = h.alias; };
   }) work.mrFleet);
 in
 lib.mkIf machine.isWork {
-  home.packages = with pkgs; [ ddev mkcert ngrok firebase-tools ];
+  home.packages = with pkgs; [ ddev mkcert ngrok firebase-tools ssm-session-manager-plugin ];
+
+  home.sessionVariables.MRDEPLOY_KEY = mrKey.IdentityFile;
+
+  # gh's config.yml is a read-only store link, so `gh auth login` can't write this itself
+  programs.gh.settings.git_protocol = "ssh";
 
   programs.ssh.settings = {
+    # Bitbucket SSH moves to ssh.bitbucket.org on 2026-11-12; same host key
     "bitbucket.org" = {
+      HostName = "ssh.bitbucket.org";
+      HostKeyAlias = "bitbucket.org";
       IdentityFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
       IdentitiesOnly = true;
       UseKeychain = "yes";
@@ -38,7 +48,7 @@ lib.mkIf machine.isWork {
       AddKeysToAgent = "yes";
     };
 
-    mr = mrKey // { User = work.mr.user; HostName = work.mr.hostname; };
+    mr = mrKey // { User = work.mr.user; HostName = work.mr.hostname; HostKeyAlias = "bitbucket.org"; };
   } // fleetHosts;
 
   home.file.".config/mr/fleet.json".text = builtins.toJSON {
@@ -46,6 +56,7 @@ lib.mkIf machine.isWork {
     hosts = map (h: {
       inherit (h) alias user hostname inRotation roles;
       autolaunch = h.autolaunch or false;
+      stack = h.stack or "legacy";
     }) work.mrFleet;
   };
 }
