@@ -101,6 +101,7 @@
   '';
 
   imports = [
+    ./home-backup.nix
     ./home-cli.nix
     ./home-gui.nix
     ./home-majorrocket.nix
