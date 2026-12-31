@@ -91,6 +91,12 @@ let
 
     if [ -z "$problem" ]; then
       echo "$(date) starting"
+      # deneb suspends after an hour idle, and ssh traffic doesn't count. Hold that off until
+      # this connection closes. (Has to be a user unit: plain ssh isn't allowed to inhibit.)
+      sleep infinity | ssh -o BatchMode=yes -o ServerAliveInterval=60 deneb \
+        systemd-run --user --pipe --quiet --collect -p RuntimeMaxSec=1d \
+        systemd-inhibit --what=sleep --who=backup-home --why=Backup cat &
+      trap 'pkill -P $$' EXIT
       # Clear locks left by a run that was cut off; ones still in use are kept
       restic unlock
       # Exit 3 means it saved a snapshot but couldn't read some files
