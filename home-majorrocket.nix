@@ -27,6 +27,8 @@ lib.mkIf machine.isWork {
   # gh's config.yml is a read-only store link, so `gh auth login` can't write this itself
   programs.gh.settings.git_protocol = "ssh";
 
+  programs.git.signing.signByDefault = lib.mkForce false;
+
   programs.ssh.settings = {
     # Bitbucket SSH moves to ssh.bitbucket.org on 2026-11-12; same host key
     "bitbucket.org" = {
